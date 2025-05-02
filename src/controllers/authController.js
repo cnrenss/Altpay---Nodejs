@@ -13,6 +13,30 @@ exports.register = async (req, res) => {
             return res.status(400).json({ message: 'Bu e-posta zaten kullanılıyor.' });
         }
 
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: 'Geçerli bir e-posta adresi giriniz.' });
+        }
+
+        const existingPhone = await User.findOne({ where: { phone } });
+        if (existingPhone) {
+            return res.status(400).json({ message: 'Bu telefon numarası zaten kullanılıyor.' });
+        }
+        const phoneRegex = /^05\d{9}$/;
+        if (!phoneRegex.test(phone)) {
+            return res.status(400).json({ message: 'Geçerli bir telefon numarası giriniz (05xxxxxxxxx).' });
+        }
+
+        const existingtc = await User.findOne({ where: { tc } });
+        if (existingtc) {
+            return res.status(400).json({ message: 'Bu TC Kimlik zaten kullanılıyor.' });
+        }
+
+        const tcRegex = /^[1-9][0-9]{10}$/;
+        if (!tcRegex.test(tc)) {
+            return res.status(400).json({ message: 'Geçerli bir TC Kimlik Numarası giriniz.' });
+        }
+
         // hash
         const hashedPassword = await bcrypt.hash(password, 10);
 
