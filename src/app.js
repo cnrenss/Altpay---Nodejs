@@ -3,29 +3,39 @@ const sequelize = require('./config/db');
 const cors = require('cors');
 require('dotenv').config();
 
-const User = require('./models/User'); // MODELLER
-const authRoutes = require('./routes/authRoutes'); // ROUTES
-
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// MODELLER
+const User = require('./models/User');
+const PaymentLink = require('./models/PaymentLink')(sequelize, require('sequelize').DataTypes);
+
+// ROUTES ve MIDDLEWARE
+const authRoutes = require('./routes/authRoutes');
+const linkRoutes = require('./routes/linkRoutes');
+const verifyToken = require('./middleware/verifyToken');
+
+// MIDDLEWARE SIRASI ÖNEMLİ
 app.use(cors({
     origin: 'http://localhost:3001',
-    methods: ['GET', 'POST'],
+    methods: ['GET', 'POST', 'PATCH'],
     credentials: true
 }));
 
-app.use(cors());
-app.use(express.json());
+app.use(express.json()); // JSON body okuma BURADA olmalı
 
+// PUBLIC ROUTE
 app.use('/auth', authRoutes);
 
+// TOKEN GEREKTİREN ROUTE
+app.use('/links', verifyToken, linkRoutes);
 
+// Sağlık testi
 app.get('/', (req, res) => {
     res.send('API Çalışıyor!');
 });
 
+// DB bağlantısı
 sequelize.sync({ alter: true })
     .then(() => {
         console.log('✅ Veritabanı ve tablolar senkronize edildi.');
