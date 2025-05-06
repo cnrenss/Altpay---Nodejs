@@ -7,6 +7,7 @@ exports.register = async (req, res) => {
     const { name, surname,  email, password, phone } = req.body;
     const tc = req.body.tc?.toString();
 
+    console.log("📥 Gelen kayıt verisi:", req.body);
     try {
         // Kullanıcı varmı
         const existingUser = await User.findOne({ where: { email } });
