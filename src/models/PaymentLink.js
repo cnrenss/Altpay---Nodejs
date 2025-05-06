@@ -1,10 +1,12 @@
 const {DataTypes} = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
     const PaymentLink = sequelize.define('PaymentLink', {
-        id: {
+        userId: {
             type: DataTypes.INTEGER,
-            primaryKey: true,
-            autoIncrement: true,
+            references: {
+                model: 'users',
+                key: 'id'
+            },
         },
         customerName: {
             type: DataTypes.STRING,
@@ -18,8 +20,8 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING,
         },
         status: {
-            type: DataTypes.ENUM('pending', 'success', 'failed'),
-            defaultValue: 'pending',
+            type: DataTypes.ENUM('aktif', 'pasif', 'tamamlandi'),
+            defaultValue: 'aktif',
         },
         uuid: {
             type: DataTypes.UUID,
