@@ -9,7 +9,7 @@ exports.register = async (req, res) => {
 
     console.log("📥 Gelen kayıt verisi:", req.body);
     try {
-        // Kullanıcı varmı
+        // Kullanıcı varmıaaaaaaaaa
         const existingUser = await User.findOne({ where: { email } });
         if (existingUser) {
             return res.status(400).json({ message: 'Bu e-posta zaten kullanılıyor.' });
@@ -32,7 +32,7 @@ exports.register = async (req, res) => {
         if (!tcRegex.test(tc)) {
             return res.status(400).json({ message: 'Geçerli bir TC Kimlik Numarası giriniz.' });
         }
-        if (tc.startsWith('0')) {
+        else if (tc.startsWith('0')) {
             return res.status(400).json({ message: 'TC Kimlik numarası 0 ile başlayamaz.' });
         }
 
