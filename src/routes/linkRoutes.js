@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const linkController = require('../controllers/linkController');
 const verifyToken = require('../middleware/verifyToken');
-
+//Link Listeleme Endpoint
+router.get('/', verifyToken, linkController.getAllLinks);
 
 router.post('/',verifyToken, linkController.createLink);
 router.get('/:uuid',verifyToken, linkController.getLinkByUuid);
