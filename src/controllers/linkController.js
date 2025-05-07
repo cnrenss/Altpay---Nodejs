@@ -90,3 +90,36 @@ exports.getAllLinks = async (req, res) => {
         res.status(500).json({ message: 'Linkler alınamadı.' });
     }
 };
+exports.updateStatus = async (req, res) => {
+    try {
+        const link = await PaymentLink.findOne({ where: { uuid: req.params.uuid } });
+        if (!link) return res.status(404).json({ message: 'Link bulunamadı.' });
+
+        const { status } = req.body;
+
+        // Geçersiz statü kontrolü
+        if (!['aktif', 'pasif', 'tamamlandi'].includes(status)) {
+            return res.status(400).json({ message: 'Geçersiz status değeri.' });
+        }
+
+        // Tamamlanmış link tekrar aktif yapılamaz
+        if (link.status === 'tamamlandi') {
+            return res.status(400).json({ message: 'Tamamlanan link tekrar değiştirilemez.' });
+        }
+
+        // Statü ayarlamaları
+        link.status = status;
+        if (status === 'aktif') {
+            link.isActive = true;
+        } else {
+            link.isActive = false;
+        }
+
+        await link.save();
+        res.json({ message: 'Durum güncellendi.', link });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Durum güncelleme hatası.' });
+    }
+};
+
