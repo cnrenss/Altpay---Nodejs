@@ -35,11 +35,20 @@ exports.register = async (req, res) => {
         else if (tc.startsWith('0')) {
             return res.status(400).json({ message: 'TC Kimlik numarası 0 ile başlayamaz.' });
         }
+        const passwordRegex = /^\d{6}$/;
+        if (!passwordRegex.test(password)) {
+            return res.status(400).json({ message: 'Şifre sadece 6 haneli bir sayı olmalıdır.' });
+        }
+        if (password.startsWith('02')) {
+            return res.status(400).json({ message: 'Şifre 02 ile başlayamaz.' });
+        }
 
         const existingtc = await User.findOne({ where: { tc } });
         if (existingtc) {
             return res.status(400).json({ message: 'Bu TC Kimlik zaten kullanılıyor.' });
         }
+
+
 
 
 
