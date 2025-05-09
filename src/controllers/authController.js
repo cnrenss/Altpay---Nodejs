@@ -40,7 +40,7 @@ exports.register = async (req, res) => {
             return res.status(400).json({ message: 'Şifre sadece 6 haneli bir sayı olmalıdır.' });
         }
         if (password.startsWith('02')) {
-            return res.status(400).json({ message: 'Şifre 02 ile başlayamaz.' });
+            return res.status(400).json({ message: 'Şifre 02 ile başlayamaz.' }); //şifre güncellemesi
         }
 
         const existingtc = await User.findOne({ where: { tc } });
