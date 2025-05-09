@@ -28,7 +28,7 @@ app.use(express.json()); // JSON body okuma BURADA olmalı
 app.use('/auth', authRoutes);
 
 // TOKEN GEREKTİREN ROUTE
-app.use('/links', verifyToken, linkRoutes);
+app.use('/link', verifyToken, linkRoutes);
 
 // Sağlık testi
 app.get('/', (req, res) => {
