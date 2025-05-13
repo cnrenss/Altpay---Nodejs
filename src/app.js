@@ -3,64 +3,45 @@ const sequelize = require('./config/db');
 const cors = require('cors');
 require('dotenv').config();
 
-const User = require('./models/User'); // Kullanıcı modeli
-const PaymentLink = require('./models/PaymentLink')(sequelize, require('sequelize').DataTypes);
-const Card = require('./models/Card')(sequelize, require('sequelize').DataTypes);
-
-const authRoutes = require('./routes/authRoutes');
-const linkRoutes = require('./routes/linkRoutes');
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// CORS ayarları
+// MODELLER
+const User = require('./models/User');
+const PaymentLink = require('./models/PaymentLink')(sequelize, require('sequelize').DataTypes);
+
+// ROUTES ve MIDDLEWARE
+const authRoutes = require('./routes/authRoutes');
+const linkRoutes = require('./routes/linkRoutes');
+const verifyToken = require('./middleware/verifyToken');
+
+// MIDDLEWARE SIRASI ÖNEMLİ
 app.use(cors({
-    origin: 'http://localhost:3001',
+    origin: ['http://localhost:3001', 'http://localhost:3002'],
     methods: ['GET', 'POST', 'PATCH'],
     credentials: true
 }));
 
-app.use(express.json());
+app.use(express.json()); // JSON body okuma BURADA olmalı
 
-// ROUTE TANIMLARI
+// PUBLIC ROUTE
 app.use('/auth', authRoutes);
 app.use('/link', linkRoutes);
+
 
 // Sağlık testi
 app.get('/', (req, res) => {
     res.send('API Çalışıyor!');
 });
 
-// DB bağlantısı ve tabloların senkronizasyonu
-sequelize.sync({ alter: true }).then(async () => {
-    console.log('✅ Veritabanı ve tablolar senkronize edildi.');
-
-    // 💳 Eğer kartlar ekli değilse, örnek 3 kartı ekle
-    const existingCards = await Card.findAll();
-    if (existingCards.length === 0) {
-        await Card.bulkCreate([
-            {
-                cardNumber: '4355084355084358',
-                expiryDate: '12/26',
-                cvv: '000',
-            },
-            {
-                cardNumber: '5571135571135575',
-                expiryDate: '11/26',
-                cvv: '000',
-            },
-            {
-                cardNumber: '5269737320050521',
-                expiryDate: '08/29',
-                cvv: '001',
-            }
-        ]);
-        console.log('📥 Örnek kartlar başarıyla eklendi.');
-    }
-
-    app.listen(PORT,'0.0.0.0', () => {
-        console.log(`🚀 Sunucu çalışıyor: http://localhost:${PORT}`);
+// DB bağlantısı
+sequelize.sync({ alter: true })
+    .then(() => {
+        console.log('✅ Veritabanı ve tablolar senkronize edildi.');
+        app.listen(PORT, () => {
+            console.log(`🚀 Sunucu çalışıyor: http://localhost:${PORT}`);
+        });
+    })
+    .catch((err) => {
+        console.error('❌ Veritabanı bağlantı hatası:', err);
     });
-}).catch((err) => {
-    console.error('❌ Veritabanı bağlantı hatası:', err);
-});
