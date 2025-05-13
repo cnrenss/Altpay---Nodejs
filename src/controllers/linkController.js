@@ -1,17 +1,18 @@
 const { Sequelize, DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 const PaymentLink = require('../models/PaymentLink')(sequelize, DataTypes);
-
+const Card = require('../models/Card')(sequelize, DataTypes);
 // Yeni link oluşturma
 exports.createLink = async (req, res) => {
     try {
-        const { customerName, amount, description } = req.body;
+        const { customerName, amount, description,customerPhone } = req.body;
         const userId = req.user.userId; // token'dan gelen kullanıcı ID
 
         console.log('gelen veri:', req.body);
 
         const newLink = await PaymentLink.create({
             customerName,
+            customerPhone,
             amount,
             description,
             userId, // linki oluşturan kullanıcı
@@ -97,17 +98,14 @@ exports.updateStatus = async (req, res) => {
 
         const { status } = req.body;
 
-        // Geçersiz statü kontrolü
         if (!['aktif', 'pasif', 'tamamlandi'].includes(status)) {
             return res.status(400).json({ message: 'Geçersiz status değeri.' });
         }
 
-        // Tamamlanmış link tekrar aktif yapılamaz
         if (link.status === 'tamamlandi') {
             return res.status(400).json({ message: 'Tamamlanan link tekrar değiştirilemez.' });
         }
 
-        // Statü ayarlamaları
         link.status = status;
         if (status === 'aktif') {
             link.isActive = true;
@@ -120,6 +118,48 @@ exports.updateStatus = async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Durum güncelleme hatası.' });
+    }
+};
+exports.processPayment = async (req, res) => {
+    const { cardNumber, expiryDate, cvv } = req.body;
+    const { uuid } = req.params;
+
+    try {
+        // Link kontrolü
+        const link = await PaymentLink.findOne({ where: { uuid } });
+        if (!link || !link.isActive) {
+            return res.status(410).json({ message: 'Link geçersiz veya iptal edilmiş.' });
+        }
+
+        // Kart doğrulama
+        const card = await Card.findOne({ where: { cardNumber, expiryDate, cvv } });
+        if (!card) {
+            link.status = 'failed';
+            await link.save();
+            return res.status(400).json({ message: 'Kart bilgileri geçersiz. Ödeme başarısız.' });
+        }
+
+        // Ödeme başarılı → Link güncelle
+        link.paymentCase = 'success';
+        link.isActive = false;
+        link.status='tamamlandi';
+        await link.save();
+
+        res.status(200).json({
+            message: 'Ödeme başarılı',
+            link: {
+                customerName: link.customerName,
+                amount: link.amount,
+                description: link.description,
+                createdAt: link.createdAt,
+                status: link.status,
+                isActive: link.isActive,
+                paymentCase: link.paymentCase,
+            },
+        });
+    } catch (err) {
+        console.error('Ödeme hatası:', err);
+        res.status(500).json({ message: 'Sunucu hatası' });
     }
 };
 

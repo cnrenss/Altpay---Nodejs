@@ -12,6 +12,10 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING,
             allowNull: false,
         },
+        customerPhone:{
+            type: DataTypes.STRING,
+            allowNull: false,
+        },
         amount: {
             type: DataTypes.FLOAT,
             allowNull: false,
@@ -31,6 +35,11 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.BOOLEAN,
             defaultValue: true,
         },
+        paymentCase:{
+            type:DataTypes.ENUM('waiting','success','fail'),
+            defaultValue:'waiting',
+        },
+
     });
 
     return PaymentLink;
