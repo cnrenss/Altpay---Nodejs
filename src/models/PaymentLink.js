@@ -36,7 +36,7 @@ module.exports = (sequelize, DataTypes) => {
             defaultValue: true,
         },
         paymentCase:{
-            type:DataTypes.ENUM('waiting','success','fail'),
+            type:DataTypes.ENUM('waiting','success','failed'),
             defaultValue:'waiting',
         },
 

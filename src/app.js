@@ -58,7 +58,7 @@ sequelize.sync({ alter: true }).then(async () => {
         console.log('📥 Örnek kartlar başarıyla eklendi.');
     }
 
-    app.listen(PORT,'0.0.0.0', () => {
+    app.listen(PORT, () => {
         console.log(`🚀 Sunucu çalışıyor: http://localhost:${PORT}`);
     });
 }).catch((err) => {

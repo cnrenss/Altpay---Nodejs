@@ -134,7 +134,9 @@ exports.processPayment = async (req, res) => {
         // Kart doğrulama
         const card = await Card.findOne({ where: { cardNumber, expiryDate, cvv } });
         if (!card) {
-            link.status = 'failed';
+            link.paymentCase = 'failed';
+            link.isActive = false;
+            link.status = 'pasif';
             await link.save();
             return res.status(400).json({ message: 'Kart bilgileri geçersiz. Ödeme başarısız.' });
         }
@@ -143,6 +145,7 @@ exports.processPayment = async (req, res) => {
         link.paymentCase = 'success';
         link.isActive = false;
         link.status='tamamlandi';
+
         await link.save();
 
         res.status(200).json({
