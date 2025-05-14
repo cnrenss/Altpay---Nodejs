@@ -27,6 +27,16 @@ exports.register = async (req, res) => {
         if (!phoneRegex.test(phone)) {
             return res.status(400).json({ message: 'Geçerli bir telefon numarası giriniz (05xxxxxxxxx).' });
         }
+        if (!/^\d+$/.test(password)) {
+            return res.status(400).json({ message: 'Şifre sadece rakamlardan oluşmalıdır.' });
+        }
+        if (password.length !== 6) {
+            return res.status(400).json({ message: 'Şifre 6 haneli olmalıdır.' });
+        }
+        if (password.startsWith('0')) {
+            return res.status(400).json({ message: 'Şifre 0 ile başlayamaz.' });
+        }
+
         const tcRegex = /^[1-9][0-9]{10}$/;
         if (!tcRegex.test(tc)) {
             return res.status(400).json({ message: 'Geçerli bir TC Kimlik Numarası giriniz.' });
@@ -34,6 +44,7 @@ exports.register = async (req, res) => {
         else if (tc.startsWith('0')) {
             return res.status(400).json({ message: 'TC Kimlik numarası 0 ile başlayamaz.' });
         }
+
 
         const existingtc = await User.findOne({ where: { tc } });
         if (existingtc) {
