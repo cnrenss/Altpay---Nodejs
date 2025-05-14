@@ -8,6 +8,11 @@ exports.createLink = async (req, res) => {
         const { customerName, amount, description,customerPhone } = req.body;
         const userId = req.user.userId; // token'dan gelen kullanıcı ID
 
+        const phoneRegex = /^05\d{9}$/;
+        if (!phoneRegex.test(customerPhone)) {
+            return res.status(400).json({ message: 'Telefon numarası 05XXXXXXXXX formatında olmalıdır.' });
+        }
+
         console.log('gelen veri:', req.body);
 
         const newLink = await PaymentLink.create({
