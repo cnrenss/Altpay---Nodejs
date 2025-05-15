@@ -12,6 +12,10 @@ exports.createLink = async (req, res) => {
         if (!phoneRegex.test(customerPhone)) {
             return res.status(400).json({ message: 'Telefon numarası 05XXXXXXXXX formatında olmalıdır.' });
         }
+        const amountRegex = /^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$/;
+        if (!amountRegex.test(amount)) {
+            return res.status(400).json({message:'Tutar 0 TL Olamaz!'})
+        }
 
         console.log('gelen veri:', req.body);
 
