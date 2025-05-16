@@ -1,14 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const linkController = require('../controllers/linkController');
+const verifyToken = require('../middleware/verifyToken');
 
-// Artık verifyToken kullanılmayacak burada
-router.get('/', linkController.getAllLinks);
-router.post('/', linkController.createLink);
+// 🔐 Kullanıcı paneli (sadece giriş yapan kullanıcılar)
+router.get('/', verifyToken, linkController.getAllLinks);
+router.post('/', verifyToken, linkController.createLink);
+router.patch('/:uuid/status', verifyToken, linkController.updateStatus);
+router.patch('/:uuid/cancel', verifyToken, linkController.cancelLink);
+router.patch('/:uuid/activate', verifyToken, linkController.activateLink);
+
+// 🌐 Müşteri tarafı (herkese açık - token gerekmez)
 router.get('/:uuid', linkController.getLinkByUuid);
-router.patch('/:uuid/status', linkController.updateStatus);
-router.patch('/:uuid/cancel', linkController.cancelLink);
-router.patch('/:uuid/activate', linkController.activateLink);
 router.post('/:uuid/pay', linkController.processPayment);
 
 module.exports = router;

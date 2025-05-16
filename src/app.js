@@ -1,6 +1,7 @@
 const express = require('express');
 const sequelize = require('./config/db');
 const cors = require('cors');
+const linkController = require('./controllers/linkController');
 require('dotenv').config();
 
 const app = express();
@@ -26,7 +27,8 @@ app.use(express.json()); // JSON body okuma BURADA olmalı
 
 // PUBLIC ROUTE
 app.use('/auth', authRoutes);
-app.use('/link', linkRoutes);
+app.use('/link', linkRoutes);  // Token gerekiyor
+
 
 
 // Sağlık testi
