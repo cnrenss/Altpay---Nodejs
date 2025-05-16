@@ -8,6 +8,15 @@ exports.createLink = async (req, res) => {
         const { customerName, amount, description,customerPhone } = req.body;
         const userId = req.user.userId; // token'dan gelen kullanıcı ID
 
+        const phoneRegex = /^05\d{9}$/;
+        if (!phoneRegex.test(customerPhone)) {
+            return res.status(400).json({ message: 'Telefon numarası 05XXXXXXXXX formatında olmalıdır.' });
+        }
+        const amountRegex = /^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$/;
+        if (!amountRegex.test(amount)) {
+            return res.status(400).json({message:'Tutar 0 TL Olamaz!'})
+        }
+
         console.log('gelen veri:', req.body);
 
         const newLink = await PaymentLink.create({
@@ -134,7 +143,9 @@ exports.processPayment = async (req, res) => {
         // Kart doğrulama
         const card = await Card.findOne({ where: { cardNumber, expiryDate, cvv } });
         if (!card) {
-            link.status = 'failed';
+            link.paymentCase = 'failed';
+            link.isActive = false;
+            link.status = 'pasif';
             await link.save();
             return res.status(400).json({ message: 'Kart bilgileri geçersiz. Ödeme başarısız.' });
         }
@@ -143,6 +154,7 @@ exports.processPayment = async (req, res) => {
         link.paymentCase = 'success';
         link.isActive = false;
         link.status='tamamlandi';
+
         await link.save();
 
         res.status(200).json({
