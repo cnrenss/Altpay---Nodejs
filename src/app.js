@@ -13,6 +13,10 @@ const linkRoutes = require('./routes/linkRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const { swaggerUi, specs } = require('./config/swagger');
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+
 // CORS ayarları
 app.use(cors({
     origin: 'http://localhost:3001',
