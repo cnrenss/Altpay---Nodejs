@@ -17,6 +17,16 @@ exports.createLink = async (req, res) => {
             return res.status(400).json({message:'Tutar 0 TL Olamaz!'})
         }
 
+        if (!customerName || customerName.trim() === '') {
+            return res.status(400).json({ message: 'Müşteri ismi boş bırakılamaz' });
+        }
+        const customerNameRegex = /^[a-zA-ZğüşöçıİĞÜŞÖÇ\s]+$/;
+        if (!customerNameRegex.test(customerName)) {
+            return res.status(400).json({ message: 'Müşteri ismi sadece harflerden oluşabilir.' });
+        }
+
+
+
         console.log('gelen veri:', req.body);
 
         const newLink = await PaymentLink.create({
