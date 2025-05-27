@@ -11,6 +11,10 @@ const User = sequelize.define('User', {
         type: DataTypes.STRING,
         allowNull: false,
     },
+    companyname: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
     surname:{
         type: DataTypes.STRING,
         allowNull: false,
@@ -32,7 +36,11 @@ const User = sequelize.define('User', {
         type: DataTypes.STRING,
         allowNull: false,
     },
+    iban: {
+        type: DataTypes.STRING(26),
+        allowNull: false,
 
+    }
 }, {
     tableName: 'users',
     timestamps: true, // createdAt ve updatedAt ekler
