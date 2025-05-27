@@ -9,17 +9,17 @@ const User = sequelize.define('User', {
     },
     name: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
     },
     companyname: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
     },
-    surname:{
+    surname: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
     },
-    tc:{
+    tc: {
         type: DataTypes.STRING,
         allowNull: false,
     },
@@ -30,20 +30,19 @@ const User = sequelize.define('User', {
     },
     phone: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
     },
     password: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
     },
     iban: {
-        type: DataTypes.STRING(26),
-        allowNull: false,
-
-    }
+        type: DataTypes.STRING,
+        allowNull: true,
+    },
 }, {
     tableName: 'users',
-    timestamps: true, // createdAt ve updatedAt ekler
+    timestamps: true,
 });
 
 module.exports = User;

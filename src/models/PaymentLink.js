@@ -39,7 +39,10 @@ module.exports = (sequelize, DataTypes) => {
             type:DataTypes.ENUM('waiting','success','failed'),
             defaultValue:'waiting',
         },
-
+        cardNumber: {
+            type: DataTypes.STRING,
+            allowNull: true,
+        },
     });
 
     return PaymentLink;
