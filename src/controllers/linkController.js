@@ -16,6 +16,15 @@ exports.createLink = async (req, res) => {
         if (!amountRegex.test(amount)) {
             return res.status(400).json({message:'Tutar 0 TL Olamaz!'})
         }
+        if (!customerName || customerName.trim() === '') {
+            return res.status(400).json({ message: 'Müşteri ismi boş bırakılamaz' });
+        }
+        const customerNameRegex = /^[a-zA-ZğüşöçıİĞÜŞÖÇ\s]+$/;
+        if (!customerNameRegex.test(customerName)) {
+            return res.status(400).json({ message: 'Müşteri ismi sadece harflerden oluşabilir.' });
+        }
+
+
 
         if (!customerName || customerName.trim() === '') {
             return res.status(400).json({ message: 'Müşteri ismi boş bırakılamaz' });
@@ -153,6 +162,8 @@ exports.processPayment = async (req, res) => {
         // Kart doğrulama
         const card = await Card.findOne({ where: { cardNumber, expiryDate, cvv } });
         if (!card) {
+            // Girilen kartın son 4 hanesini al ve sakla
+            link.cardNumber = cardNumber.slice(-4).padStart(cardNumber.length, '*');
             link.paymentCase = 'failed';
             link.isActive = false;
             link.status = 'pasif';
@@ -164,6 +175,9 @@ exports.processPayment = async (req, res) => {
         link.paymentCase = 'success';
         link.isActive = false;
         link.status='tamamlandi';
+
+        // Sadece son 4 haneyi sakla
+        link.cardNumber = cardNumber.slice(-4).padStart(cardNumber.length, '*');
 
         await link.save();
 

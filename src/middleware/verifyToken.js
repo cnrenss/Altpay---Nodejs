@@ -13,8 +13,10 @@ module.exports = function (req, res, next) {
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.user = decoded;
+        console.log("✅ Token doğrulandı, kullanıcı:", decoded); // ← BUNU EKLE
         next();
     } catch (err) {
+        console.error("❌ Token doğrulama hatası:", err.message); // ← BUNU EKLE
         return res.status(401).json({ message: 'Token geçersiz veya süresi dolmuş.' });
     }
 };

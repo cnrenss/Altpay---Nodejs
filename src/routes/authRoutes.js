@@ -134,5 +134,6 @@ router.get('/profile', verifyToken, authController.getProfile);
  *         description: Yetkisiz
  */
 router.patch('/update-password', verifyToken, authController.updatePassword);
+router.patch('/update-iban', verifyToken, authController.updateIban);
 
 module.exports = router;

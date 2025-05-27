@@ -78,7 +78,7 @@ router.post('/', verifyToken, linkController.createLink);
  *       410:
  *         description: Link geçersiz veya iptal edilmiş
  */
-router.get('/:uuid', verifyToken, linkController.getLinkByUuid);
+router.get('/:uuid', linkController.getLinkByUuid);
 
 /**
  * @swagger
