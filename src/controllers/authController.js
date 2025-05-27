@@ -16,6 +16,16 @@ exports.register = async (req, res) => {
         iban = iban?.replace(/\s/g, '').toUpperCase();
         tc = tc?.toString();
 
+        if (!name) return res.status(400).json({ message: 'Ad alanı zorunludur.' });
+        if (!/^[a-zA-ZığüşöçİĞÜŞÖÇ\s]+$/.test(name)) {
+            return res.status(400).json({ message: 'Ad yalnızca harf içermelidir.' });
+        }
+
+        if (!surname) return res.status(400).json({ message: 'Soyad alanı zorunludur.' });
+        if (!/^[a-zA-ZığüşöçİĞÜŞÖÇ\s]+$/.test(surname)) {
+            return res.status(400).json({ message: 'Soyad yalnızca harf içermelidir.' });
+        }
+
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ message: 'Geçerli bir e-posta adresi giriniz.' });
         }
@@ -134,6 +144,9 @@ exports.updatePassword = async (req, res) => {
 
         const isMatch = await bcrypt.compare(oldPassword, user.password);
         if (!isMatch) return res.status(401).json({ message: 'Mevcut şifre hatalı.' });
+        if (await bcrypt.compare(newPassword, user.password)) {
+            return res.status(400).json({ message: 'Yeni şifre eski şifreyle aynı olamaz.' });
+        }
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
         user.password = hashedPassword;

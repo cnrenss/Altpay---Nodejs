@@ -6,6 +6,16 @@ const Card = require('../models/Card')(sequelize, DataTypes);
 exports.createLink = async (req, res) => {
     try {
         const { customerName, amount, description,customerPhone } = req.body;
+        const name = customerName?.trim();
+        const nameParts = name?.split(/\s+/) || [];
+
+        if (!name || nameParts.length < 2) {
+            return res.status(400).json({ message: 'Lütfen hem ad hem soyad giriniz.' });
+        }
+
+        if (!/^[a-zA-ZçÇğĞıİöÖşŞüÜ\s]+$/.test(name)) {
+            return res.status(400).json({ message: 'Ad Soyad sadece harflerden oluşmalıdır.' });
+        }
         const userId = req.user.userId; // token'dan gelen kullanıcı ID
 
         const phoneRegex = /^05\d{9}$/;

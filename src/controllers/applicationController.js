@@ -5,12 +5,21 @@ const Application = require('../models/Application')(sequelize, require('sequeli
 exports.createApplication = async (req, res) => {
     try {
         const userId = req.user.userId;
-        const {
+        let {
             vkn,
             companyName,
             brandName,
             iban,
         } = req.body;
+
+        // IBAN'ı temizle
+        iban = iban?.replace(/\s/g, '').toUpperCase();
+
+        // ✅ IBAN sistemde var mı kontrolü
+        const existingIban = await Application.findOne({ where: { iban } });
+        if (existingIban) {
+            return res.status(400).json({ message: 'Bu IBAN zaten sistemde kayıtlı. Lütfen başka bir IBAN giriniz.' });
+        }
 
         const newApp = await Application.create({
             vkn,
@@ -27,7 +36,25 @@ exports.createApplication = async (req, res) => {
         res.status(500).json({ message: 'Başvuru yapılamadı.' });
     }
 };
+exports.checkIban = async (req, res) => {
+    const { iban } = req.query;
 
+    if (!iban) {
+        return res.status(400).json({ message: 'IBAN parametresi gerekli.' });
+    }
+
+    try {
+        const existing = await Application.findOne({ where: { iban } });
+        if (existing) {
+            return res.json({ exists: true });
+        } else {
+            return res.json({ exists: false });
+        }
+    } catch (err) {
+        console.error('IBAN kontrol hatası:', err);
+        return res.status(500).json({ message: 'Sunucu hatası' });
+    }
+};
 exports.getApplicationStatus = async (req, res) => {
     try {
         const userId = req.user.userId;

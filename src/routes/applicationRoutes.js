@@ -24,4 +24,5 @@ router.get('/status', verifyToken, applicationController.getApplicationStatus);
 // Admin: başvuru onayı/güncelleme
 router.patch('/:id/status', verifyToken, applicationController.updateStatus);
 
+router.get('/check-iban', verifyToken, applicationController.checkIban);
 module.exports = router;
